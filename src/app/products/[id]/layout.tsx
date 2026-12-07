@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { initializeApp, getApps, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { COMPONENT_ID_TO_SLUG } from '@/lib/seo-mappings';
+import { syncTextPrice } from '@/lib/utils';
 
 // ── Firebase Admin initialisation (server-only) ──────────────────────────────
 function getAdminFirestore() {
@@ -49,9 +50,11 @@ export async function generateMetadata({
       p.metaTitle ||
       `${productName} – Buy Online at Best Price | EZCirkit`; // ≤ 60 chars target
 
-    const seoDesc: string =
-      p.metaDescription ||
-      `Buy ${productName} online at ₹${price.toLocaleString('en-IN')}. ${category} from EZCirkit by Crabster Technology. Fast shipping across India. Cash on Delivery available.`; // 140–160 chars
+    const seoDesc: string = p.metaDescription
+      ? (/online at ₹[\d,]+/i.test(p.metaDescription)
+          ? syncTextPrice(p.metaDescription, price)
+          : p.metaDescription)
+      : `Buy ${productName} online at ₹${price.toLocaleString('en-IN')}. ${category} from EZCirkit by Crabster Technology. Fast shipping across India. Cash on Delivery available.`; // 140–160 chars
 
     const cleanSlug = COMPONENT_ID_TO_SLUG[id];
     const canonicalUrl = cleanSlug ? `${baseUrl}/components/${cleanSlug}` : `${baseUrl}/products/${id}`;

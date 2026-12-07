@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { parseProductFaqs } from '@/lib/utils';
 
 interface FAQ {
   question: string;
@@ -156,16 +157,7 @@ export default function ProductSchema({
 
   // ── 3. FAQ Schema ────────────────────────────────────────────────────────
   // Parse faqs — can be stored as JSON string or array in Firestore
-  let parsedFaqs: FAQ[] = [];
-  if (product.faqs) {
-    if (typeof product.faqs === 'string') {
-      try {
-        parsedFaqs = JSON.parse(product.faqs);
-      } catch {}
-    } else if (Array.isArray(product.faqs)) {
-      parsedFaqs = product.faqs;
-    }
-  }
+  const parsedFaqs: FAQ[] = parseProductFaqs(product.faqs, product.price);
 
   const faqSchema =
     parsedFaqs.length > 0

@@ -4,7 +4,8 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { 
+import { parseProductFaqs, syncTextPrice } from '@/lib/utils';
+import {
   Star, Heart, ShoppingCart, ArrowRight, ShieldCheck, 
   Truck, ArrowRightLeft, Coins, RotateCcw, Copy, 
   Download, ExternalLink, Calendar, Check, AlertCircle, Plus, Minus, ChevronDown
@@ -215,15 +216,11 @@ export default function ProductDetailPage(props: any) {
     return () => clearInterval(interval);
   }, [gallery, showZoom]);
 
-  // Parse FAQs from product data (stored as JSON string or array)
-  const parsedFaqs: FAQ[] = React.useMemo(() => {
-    if (!product?.faqs) return [];
-    if (typeof product.faqs === 'string') {
-      try { return JSON.parse(product.faqs); } catch { return []; }
-    }
-    if (Array.isArray(product.faqs)) return product.faqs;
-    return [];
-  }, [product?.faqs]);
+  // Parse FAQs from product data (stored as JSON string or array) and sync price FAQ
+  const parsedFaqs: FAQ[] = React.useMemo(
+    () => parseProductFaqs(product?.faqs, product?.price),
+    [product?.faqs, product?.price]
+  );
 
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
@@ -308,9 +305,12 @@ export default function ProductDetailPage(props: any) {
   const featuresList = parseMultiline(product.features);
   const specificationsList = parseMultiline(product.specifications).map(line => {
     const parts = line.split(':');
+    const label = parts[0]?.trim() || '';
+    const rawValue = parts.slice(1).join(':')?.trim() || '';
     return {
-      label: parts[0]?.trim() || '',
-      value: parts.slice(1).join(':')?.trim() || ''
+      label,
+      // Keep stale stored MRP spec rows synchronized with the live product price
+      value: label.toLowerCase() === 'mrp' ? syncTextPrice(rawValue, product.price) : rawValue
     };
   });
   const resourcesList = parseMultiline(product.additionalResources).map(line => {

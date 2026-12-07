@@ -40,3 +40,55 @@ export function formatPhoneWithCountryCode(phone?: string | null): string {
   }
   return `+91 ${p10}`;
 }
+
+/**
+ * Formats a positive numeric price in INR (e.g., 3570 -> '₹3,570').
+ */
+export function formatInrPrice(price?: number | null): string {
+  if (typeof price !== 'number' || !Number.isFinite(price) || price <= 0) {
+    return '';
+  }
+  return `₹${price.toLocaleString('en-IN')}`;
+}
+
+/**
+ * Replaces a stale '₹<amount>' value in text with the current formatted product price.
+ */
+export function syncTextPrice(text: string, price?: number | null): string {
+  const formatted = formatInrPrice(price);
+  if (!formatted) return text;
+  return text.replace(/₹[\d,]+/, formatted);
+}
+
+/**
+ * Parses stored product FAQs (JSON string or array) and keeps price FAQ answers
+ * synchronized with the current product price.
+ */
+export function parseProductFaqs(
+  faqs: unknown,
+  price?: number | null
+): Array<{ question: string; answer: string }> {
+  let parsed: Array<{ question: string; answer: string }> = [];
+  if (typeof faqs === 'string') {
+    try {
+      const json = JSON.parse(faqs);
+      if (Array.isArray(json)) parsed = json;
+    } catch {
+      return [];
+    }
+  } else if (Array.isArray(faqs)) {
+    parsed = faqs;
+  }
+
+  return parsed.map((faq) => {
+    if (
+      faq &&
+      typeof faq.question === 'string' &&
+      typeof faq.answer === 'string' &&
+      /^what is the price of /i.test(faq.question.trim())
+    ) {
+      return { ...faq, answer: syncTextPrice(faq.answer, price) };
+    }
+    return faq;
+  });
+}
