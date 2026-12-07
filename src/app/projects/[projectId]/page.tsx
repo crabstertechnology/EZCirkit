@@ -65,7 +65,7 @@ export default function ProjectDetailPage() {
       addToCart({
         id: PRODUCT_ID,
         name: 'EZCirkit Starter Kit',
-        price: 2499,
+        price: 3570,
         image: '/kit/new-kit-front.png',
         description: 'The single kit you need to build your first 10 electronics projects.'
       });

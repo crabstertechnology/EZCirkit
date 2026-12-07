@@ -727,7 +727,7 @@ const ProductForm: React.FC<ProductFormProps> = ({ onSave, product }) => {
                   <FormItem>
                     <FormLabel>Selling Price (₹)</FormLabel>
                     <FormControl>
-                      <Input type="number" placeholder="2499" {...field} />
+                      <Input type="number" placeholder="3570" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -740,7 +740,7 @@ const ProductForm: React.FC<ProductFormProps> = ({ onSave, product }) => {
                   <FormItem>
                     <FormLabel>Original Price (₹)</FormLabel>
                     <FormControl>
-                      <Input type="number" placeholder="3499" {...field} />
+                      <Input type="number" placeholder="6000" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
